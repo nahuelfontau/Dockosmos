@@ -2,8 +2,8 @@
 
 > **Nombre definitivo: pendiente.** LUMEN y KÓSMOS son candidatos explorados; ambos requieren evaluación marcaria antes de considerarse definitivos.
 
-- **Estado:** stack aprobado (DECISIONS/0015) y orden pedagógico definido (DECISIONS/0017). Sigue el diseño del modelo de datos (tablas) y de la arquitectura; el código del producto no se escribe hasta cerrarlos (la prueba de concepto fue descartable).
-- **Última actualización:** 2026-11-26
+- **Estado:** stack aprobado (DECISIONS/0015), orden pedagógico definido (DECISIONS/0017) y modelo de datos diseñado y probado (`DATABASE.md`, DECISIONS/0018), con el acceso a la base (0019), el cifrado (0020) y el respaldo (0021) decididos. Sigue el diseño de la arquitectura (`ARCHITECTURE.md`); el código del producto no se escribe hasta cerrarla (la prueba de concepto fue descartable).
+- **Última actualización:** 2026-11-28
 - **Responsable del producto y desarrollo:** Nahuel
 
 Este documento es la fuente de verdad del proyecto. Reúne el objetivo, las decisiones aprobadas, los criterios técnicos, la forma de trabajo y lo pendiente. Cada decisión importante tiene además su registro en [`DECISIONS/`](DECISIONS/).
@@ -47,6 +47,7 @@ Se consideran tomadas. No se vuelven a consultar ni se cambian sin una razón t�
 - Un curso puede mantenerse de un año a otro; no es obligatorio crear uno nuevo por ciclo lectivo.
 - Al renovar un curso, el docente puede modificar planificación, clases y nómina, conservando o reemplazando estudiantes.
 - **No hay historial anual ni archivo de períodos anteriores en el MVP.** Las operaciones que eliminen información deben advertirlo y pedir confirmación.
+- Eliminar una institución, un curso, un estudiante, una clase o una actividad elimina también lo que depende de ellos (por ejemplo, las marcas de asistencia de una clase o las calificaciones de un estudiante). La advertencia previa indica qué se pierde. (Ver [DECISIONS/0018](DECISIONS/0018-modelo-logico-de-la-base-de-datos.md).)
 
 ### 3.2 Planificación anual
 
@@ -90,7 +91,7 @@ El calendario tiene vistas diaria, semanal y mensual. Cada clase se programa ind
 ### 3.5 Estudiantes y asistencia
 
 - La nómina pertenece al curso y es compartida por asistencia y por actividades evaluables. Sin duplicar la nómina por clase o actividad.
-- Datos iniciales: **nombre y apellido** únicamente (sin DNI, domicilio, teléfono, fecha de nacimiento ni información familiar).
+- Datos iniciales: **nombre y apellido** únicamente, ambos obligatorios (sin DNI, domicilio, teléfono, fecha de nacimiento ni información familiar).
 - El docente puede agregar, modificar y quitar estudiantes. En el MVP los estudiantes se cargan **uno por uno**; pegar una lista de nombres queda para una versión futura y no requiere cambios en el modelo de datos.
 - La asistencia se registra por estudiante y clase. Estados: **Presente, Ausente y Sin completar.**
 - **Sin completar es distinto de Ausente.** Nunca se asigna ausencia automáticamente por falta de registro.
@@ -142,6 +143,7 @@ Complementaria y opcional. En el futuro podrá sugerir objetivos, actividades, r
 - La planificación trabaja **solo con clases ya agendadas**. Como al agendar un curso con repetición ya existen las clases del año, el docente puede armar una secuencia con anticipación proyectando una cantidad determinada de clases consecutivas del curso. No existen clases sin fecha.
 - El orden pedagógico se lee de las fechas (no hay un número de posición aparte), y reordenar nunca cambia fechas: lo que se mueve es la planificación entre clases (ver 3.4).
 - El docente puede agregar o quitar clases de una secuencia después. Quitar una clase de una secuencia la deja sin secuencia, con su texto intacto; no la borra.
+- **Eliminar una secuencia o una unidad no elimina sus clases:** quedan con todos sus textos, sin secuencia (y, en el caso de la unidad, también sin unidad). Al eliminar una unidad se eliminan sus secuencias. La app lo advierte antes. (Ver [DECISIONS/0018](DECISIONS/0018-modelo-logico-de-la-base-de-datos.md).)
 - Es poco frecuente planificar más de una secuencia por adelantado para un mismo curso. Lo frecuente es que se suspendan clases (por ejemplo, por feriado) y haya que pasar lo planificado a la clase siguiente.
 - **Correr lo planificado** es una operación explícita, que el docente dispara desde una clase. Desplaza **una clase hacia adelante** la planificación (actividad, contenido, objetivo y observaciones) de esa clase y de las siguientes, incluso a través del límite entre secuencias. No cambia fechas, horarios, asistencia ni la pertenencia de las clases a unidades y secuencias. Muestra una vista previa y pide confirmación, y necesita una clase sin nada redactado al final de la cadena (si no la hay, avisa). Nunca es automática. Sirve para clases suspendidas y para sumar una clase a una secuencia; es la forma de resolver la advertencia ya aprobada de que se está modificando el orden pedagógico. (Ver [DECISIONS/0009](DECISIONS/0009-planificacion-sobre-clases-agendadas.md) y [DECISIONS/0010](DECISIONS/0010-correr-lo-planificado.md).)
 - **Intercambiar dos clases** (entra al MVP): intercambia los cuatro textos de ambas, aun si pertenecen a secuencias distintas. No cambia fechas, horarios, asistencia ni pertenencia. (Ver [DECISIONS/0017](DECISIONS/0017-orden-pedagogico-derivado-de-fechas.md).)
@@ -158,6 +160,7 @@ La primera versión incluye:
 - Actividades evaluables con título, tipo, consignas y calificación libre por estudiante (3.6).
 - Navegación con Calendario y lista jerárquica (3.7).
 - Un dispositivo por docente: los datos viven en un solo dispositivo (ver [DECISIONS/0012](DECISIONS/0012-un-dispositivo-por-docente.md)).
+- Un aviso dentro de la app de que los datos están guardados solo en ese dispositivo (ver [DECISIONS/0021](DECISIONS/0021-respaldo-y-exportacion.md)).
 
 La primera versión **no** incluye (ver [DECISIONS/0011](DECISIONS/0011-alcance-del-mvp.md)):
 
@@ -166,9 +169,9 @@ La primera versión **no** incluye (ver [DECISIONS/0011](DECISIONS/0011-alcance-
 - Cálculo de notas, pesos y vínculo entre actividades y planificación.
 - Historial anual, nómina compartida entre cursos, carga de nómina pegando una lista, estado "suspendida" para las clases y calendario de feriados.
 - Mover una secuencia o una unidad entera a un lugar cualquiera del calendario.
-- Sugerencias con IA, sincronización entre dispositivos o en la nube, y respaldo o exportación de datos.
+- Sugerencias con IA, sincronización entre dispositivos o en la nube, y respaldo o exportación de datos. "Exportar e importar copia" es la primera funcionalidad posterior al MVP (ver [DECISIONS/0021](DECISIONS/0021-respaldo-y-exportacion.md)).
 
-**Limitación conocida:** sin respaldo ni exportación, y el celular y el navegador no comparten datos. Si el docente desinstala la app, cambia de dispositivo o borra los datos del navegador, pierde su información (ver [DECISIONS/0016](DECISIONS/0016-limitacion-sin-respaldo-en-el-mvp.md)).
+**Limitación conocida:** sin respaldo ni exportación, y el celular y el navegador no comparten datos. Si el docente desinstala la app, cambia de dispositivo o borra los datos del navegador, pierde su información. En Android, el respaldo automático del sistema podría restaurarla, algo que todavía no se verificó (ver [DECISIONS/0016](DECISIONS/0016-limitacion-sin-respaldo-en-el-mvp.md) y [DECISIONS/0021](DECISIONS/0021-respaldo-y-exportacion.md)).
 
 ## 4. Criterios técnicos
 
@@ -176,7 +179,9 @@ Stack aprobado para el MVP (ver DECISIONS/0015, basada en la prueba de concepto 
 
 - Frontend: React Native, Expo y TypeScript.
 - Compatibilidad web: React Native Web / Expo Web.
-- Persistencia local: SQLite (expo-sqlite).
+- Persistencia local: SQLite (expo-sqlite), con acceso directo, SQL propio, migraciones por `PRAGMA user_version` y una capa de repositorio en TypeScript, sin ORM (DECISIONS/0019).
+- Modelo de datos: ver `DATABASE.md` (DECISIONS/0018).
+- Cifrado de la base: no en el MVP, con revisión obligatoria antes de la primera versión con docentes reales (DECISIONS/0020).
 - Control de versiones: Git y GitHub.
 
 Propuesto para más adelante, todavía no aprobado:
@@ -197,7 +202,7 @@ Para lo que sigue en evaluación, la responsabilidad técnica es **investigar y 
 
 Resultado de la evaluación (2026-11-24): la prueba de concepto cumplió los cinco criterios (DECISIONS/0014) y se aprobó el stack para el MVP (DECISIONS/0015). La web instalable (PWA) quedó descartada como base por el riesgo de pérdida de datos en iPhone. Flet (Python) queda como alternativa solo si TypeScript resultara un obstáculo grande. El responsable usa el proyecto también para aprender tecnologías nuevas.
 
-Condiciones de seguimiento (detalle en DECISIONS/0015): analizar el cifrado de la base antes de guardar nombres de estudiantes, definir cómo se accede a la base de datos y probar el calendario con muchas clases.
+Condiciones de seguimiento (detalle en DECISIONS/0015): el cifrado de la base (DECISIONS/0020) y la forma de acceso a los datos (DECISIONS/0019) quedaron resueltos el 2026-11-28. Sigue pendiente probar el calendario con muchas clases.
 
 ## 5. Forma de trabajo
 
@@ -223,9 +228,11 @@ GitHub es la fuente de verdad. Documentos previstos: `README.md`, `PROJECT.md`, 
 - Evaluar la viabilidad de adjuntar y abrir archivos PDF/DOCX sin conexión, para planificar su incorporación en una versión futura. No se evaluó en la prueba de concepto.
 - Ayudas para calificar y estados de entrega: posteriores al MVP.
 - Detalles de UX: primer uso de la app, vista semanal en celular, administración de instituciones.
-- Diseñar el modelo de datos (tablas) y la arquitectura. El modelo conceptual y el orden pedagógico ya están definidos (DECISIONS/0017).
+- Diseñar la arquitectura (`ARCHITECTURE.md`). El modelo de datos está diseñado y probado (`DATABASE.md`, DECISIONS/0018).
 - Detalles de interfaz del orden pedagógico: avisos (secuencias entrelazadas, clase que pasa a otra unidad), vista previa de los desplazamientos y qué ocurre con el motivo de una suspensión anotado en observaciones.
 - Preparar el roadmap de implementación.
 - Nombre definitivo de la aplicación.
-- Cifrado de la base de datos y forma de acceso a los datos (ver DECISIONS/0015).
+- Cifrado de la base: revisión obligatoria antes de la primera versión con docentes reales (DECISIONS/0020), junto con los aspectos legales de los datos personales (por ejemplo, la Ley 25.326 en Argentina).
+- Verificar en un celular el respaldo automático de Android (Auto Backup) y decidir `android.allowBackup` (DECISIONS/0020 y 0021).
+- Desempate del orden entre clases de un mismo curso con igual fecha y hora de inicio (`DATABASE.md`).
 - Límites del plan gratuito de EAS y gestión de la firma de la app antes de publicar.
